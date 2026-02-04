@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    container_name: flask-devtools-lab
+    environment:
+      FLASK_DEBUG: "1"
+      SECRET_KEY: "dev-only-secret-change-me"
+      LIVE_SESSION_ENABLED: "1"
+
+    volumes:
+      - ./:/app
+    # Bind to localhost only (important: debug toolbar should never be public)
+    ports:
+      - "127.0.0.1:5000:5000"

@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Live Session Viewer</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 2rem; }
+      pre { background:#111; color:#eee; padding:1rem; border-radius:12px; overflow:auto; }
+      a { margin-right: 1rem; }
+      .muted { color: #666; }
+      code { background:#f3f3f3; padding:.15rem .35rem; border-radius:.25rem; }
+      .warn { background:#fff7d6; padding: .75rem 1rem; border-radius: 12px; border: 1px solid #f2e2a8; }
+    </style>
+  </head>
+  <body>
+    <h1>Live Session Viewer</h1>
+
+    <p>
+      <a href="/">Home</a>
+      <a href="/set-session?user=jonnel&theme=dark">Set Session</a>
+      <a href="/clear-session">Clear Session</a>
+    </p>
+
+    {% if not live_enabled %}
+      <div class="warn">
+        Live session polling is <strong>disabled</strong>.
+        Set <code>LIVE_SESSION_ENABLED=1</code> and restart the container/app to enable it.
+      </div>
+    {% endif %}
+
+    <p class="muted">
+      Last update: <code id="ts">-</code>
+    </p>
+
+    <pre id="out">{}</pre>
+
+    <script>
+      const enabled = {{ "true" if live_enabled else "false" }};
+      const out = document.getElementById("out");
+      const tsEl = document.getElementById("ts");
+
+      async function tick() {
+        try {
+          const res = await fetch("/session-stream", { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          out.textContent = JSON.stringify(data.session, null, 2);
+          tsEl.textContent = new Date(data.ts * 1000).toLocaleTimeString();
+        } catch (e) {
+          out.textContent = "Live session disabled or fetch error: " + e;
+        }
+      }
+
+      if (enabled) {
+        tick();
+        setInterval(tick, 1000);
+      } else {
+        out.textContent = "(disabled)";
+      }
+    </script>
+  </body>
+</html>

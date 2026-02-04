@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Flask Live Session Lab</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 2rem; }
+      code { background:#f3f3f3; padding:.15rem .35rem; border-radius:.25rem; }
+      a { margin-right: 1rem; }
+      .badge { padding: .15rem .5rem; border-radius: 999px; font-size: .85rem; }
+      .on { background: #e6ffed; }
+      .off { background: #ffecec; }
+    </style>
+  </head>
+  <body>
+    <h1>Flask Live Session Lab ✅</h1>
+
+    <p>
+      Live session viewer:
+      {% if live_enabled %}
+        <span class="badge on">ON</span>
+      {% else %}
+        <span class="badge off">OFF</span>
+      {% endif %}
+    </p>
+
+    <p>
+      <a href="/session-live">Live Session</a>
+      <a href="/set-session?user=jonnel&theme=dark">Set Session</a>
+      <a href="/clear-session">Clear Session</a>
+    </p>
+
+    <p>
+      Stream endpoint: <code>/session-stream</code> (only works when enabled)
+    </p>
+  </body>
+</html>
